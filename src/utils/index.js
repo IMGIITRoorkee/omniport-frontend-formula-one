@@ -179,6 +179,6 @@ export const setCookie = (cname, cvalue, days) => {
     date.setTime(date.getTime() + days * 24 * 60 * 60 * 1000)
     expires = '; expires=' + date.toUTCString()
   }
-  document.cookie = cname + '=' + (cvalue || '') + expires + '; path=/'
+  document.cookie = cname + '=' + (cvalue || '') + expires + '; path=/; SameSite=Strict; Secure'
   return { key: cname, value: cvalue, days: days }
 }
