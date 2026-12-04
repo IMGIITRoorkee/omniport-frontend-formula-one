@@ -1,5 +1,7 @@
 import React from 'react'
 import axios from 'axios'
+
+import { getOnce } from '../utils/request'
 import Helmet from 'react-helmet'
 import { isBrowser } from 'react-device-detect'
 import {
@@ -45,20 +47,22 @@ class AppHeader extends React.PureComponent {
     loaded: false
   }
 
+  // Branding is the same for everyone, so it is fetched once per page load
+  // and shared with the footer and every other header
   getSiteBranding() {
-    return axios.get(urlSiteBranding())
+    return getOnce(urlSiteBranding(), true)
   }
 
   getMaintainersBranding() {
-    return axios.get(urlMaintainersBranding())
+    return getOnce(urlMaintainersBranding(), true)
   }
 
   getInstituteBranding() {
-    return axios.get(urlInstituteBranding())
+    return getOnce(urlInstituteBranding(), true)
   }
 
   getAppBranding() {
-    return axios.get(urlAppBranding(this.props.appName))
+    return getOnce(urlAppBranding(this.props.appName), true)
   }
 
   addBranding = () => {
@@ -78,12 +82,16 @@ class AppHeader extends React.PureComponent {
           loaded: true
         })
       })
-    )
+    ).catch(() => {
+      // Leave the header without branding; it is fetched again on the next
+      // page that mounts a header
+    })
   }
 
   setUser = () => {
-    axios
-      .get(urlWhoAmI())
+    // Shared with any other who_am_i request already on the wire, but never
+    // reused afterwards, since it changes on login and logout
+    getOnce(urlWhoAmI())
       .then(res => {
         this.setState({
           whoAmI: res.data
