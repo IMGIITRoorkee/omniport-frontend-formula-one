@@ -1,6 +1,5 @@
 import React from 'react'
 
-import axios from 'axios'
 import { isBrowser } from 'react-device-detect'
 import { Container } from 'semantic-ui-react'
 import { Scrollbars } from 'react-custom-scrollbars'
@@ -15,27 +14,35 @@ import {
   urlWhoAmI
 } from 'formula_one'
 
+import { getOnce, isBusy } from '../utils/request'
+import ServerBusy from './server-busy'
 import main from '../css/app.css'
 import blocks from '../css/no-match.css'
 
 export default class NoMatch extends React.PureComponent {
   state= {
     whoAmI: null,
-    userLoaded : false
+    userLoaded : false,
+    serverBusy: false
   }
   setUser = () => {
-    axios
-      .get(urlWhoAmI())
+    // userLoaded goes back to false so that a retry does not briefly look
+    // like a logged-out user and redirect to login
+    this.setState({ serverBusy: false, userLoaded: false })
+    getOnce(urlWhoAmI())
       .then(res => {
         this.setState({
           whoAmI: res.data,
           userLoaded : true
         })
       })
-      .catch(() => {
+      .catch(err => {
+        // A busy or unreachable server says nothing about whether the user
+        // is logged in, so do not send them to the login page for it
         this.setState({
           whoAmI: null,
-          userLoaded : true
+          userLoaded : true,
+          serverBusy: isBusy(err)
         })
       })
   }
@@ -43,7 +50,10 @@ export default class NoMatch extends React.PureComponent {
     this.setUser()
   }
   render() {
-    const { whoAmI, userLoaded } = this.state
+    const { whoAmI, userLoaded, serverBusy } = this.state
+    if (serverBusy) {
+      return <ServerBusy onRetry={this.setUser} />
+    }
     const creators = [
       {
         name: 'Dhruv Bhanushali',

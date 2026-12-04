@@ -15,6 +15,7 @@ import ErrorDart from './src/components/error-dart'
 import ErrorRabbit from './src/components/error-rabbit'
 import Surprise from './src/components/surprise'
 import Search from './src/components/search'
+import ServerBusy from './src/components/server-busy'
 import {
   ifRole,
   getCookie,
@@ -25,6 +26,7 @@ import {
   getThemeObject,
   setCookie
 } from './src/utils'
+import { getOnce, isBusy, retryDelay } from './src/utils/request'
 import {
   urlErrorAssets,
   urlGravatarProfileAvatar,
@@ -85,4 +87,8 @@ export {
   urlGetBranchAndDegreeData,
   urlGetFilteredStudents,
   Search,
+  ServerBusy,
+  getOnce,
+  isBusy,
+  retryDelay,
 }

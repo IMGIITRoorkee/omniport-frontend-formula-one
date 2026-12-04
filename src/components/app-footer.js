@@ -1,5 +1,4 @@
 import React from 'react'
-import axios from 'axios'
 import { Icon, Image, Segment, Popup, Transition } from 'semantic-ui-react'
 import { BrowserView, MobileView } from 'react-device-detect'
 import { includes } from 'lodash'
@@ -10,6 +9,7 @@ import {
   urlGif,
   Surprise
 } from 'formula_one'
+import { getOnce } from '../utils/request'
 
 import blocks from '../css/app-footer.css'
 import inline from '../css/inline.css'
@@ -41,8 +41,8 @@ class AppFooter extends React.PureComponent {
   }
 
   addBranding = () => {
-    axios
-      .get(urlMaintainersBranding())
+    // Shares the header's request and its kept response
+    getOnce(urlMaintainersBranding(), true)
       .then(res => {
         this.setState({
           loaded: true,
