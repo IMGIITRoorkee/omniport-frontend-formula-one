@@ -10,11 +10,11 @@ import { Button, Container, Message } from 'semantic-ui-react'
 const ServerBusy = ({ onRetry }) => (
   <Container style={{ paddingTop: '4em' }}>
     <Message warning>
-      <Message.Header>The server is busy right now</Message.Header>
+      <Message.Header>Something went wrong</Message.Header>
       <p>
         {onRetry
-          ? 'It is not responding at the moment. Please try again in a minute.'
-          : 'It is not responding at the moment. This page will try again on its own, so there is no need to keep refreshing.'}
+          ? 'Please try again in a minute.'
+          : 'This page will keep trying on its own, so there is no need to refresh.'}
       </p>
       {onRetry && (
         <Button basic onClick={onRetry}>
